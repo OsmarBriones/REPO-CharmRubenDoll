@@ -10,6 +10,8 @@ Patron of Art: while the Ruben Doll is in your pocket, your artistic valuables i
 2. Keep your artistic valuables (museum exhibits such as the Fish, Gold Fish, Tooth, Toast or Cool Brain, and the Ocarina) in other pocket slots. Whenever another charm wears one of them down, it loses only half of what it would have lost, and the Ruben Doll loses a little of its own value instead.
 3. Take the valuable out of the pocket and the power stops.
 
+Not sure what it does? Hold the Ruben Doll and a short description appears at the bottom of the screen.
+
 ## Features
 
 - **Patron of Art:** artistic valuables in your pockets lose 50% less value from charm wear while you carry the doll. The doll itself and other Ruben Dolls are not protected, and it only protects what you carry, not what teammates carry.

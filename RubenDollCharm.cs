@@ -1,4 +1,5 @@
 using CharmCore.Api;
+using CharmRubenDoll.Domain;
 
 namespace CharmRubenDoll
 {
@@ -12,6 +13,8 @@ namespace CharmRubenDoll
 		{
 			LossReductionPercent = AddSetting("LossReductionPercent", 50f, 0f, 100f, "How much less value (in percent) your artistic pocketed valuables lose from each wear step while the Ruben Doll is in your pocket. 50 = half the loss, 100 = no loss at all, 0 = no protection. The doll itself wears by WearPercent for each protected step.");
 		}
+
+		public override string? Description => PatronOfArtText.Describe(LossReductionPercent.Value);
 
 		/// <summary>Percentage of each wear loss that artistic valuables are spared (0 to 100).</summary>
 		internal CharmSetting LossReductionPercent { get; }

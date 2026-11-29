@@ -16,6 +16,11 @@ Set `DebugMode = true` in the `Debug` section of `BepInEx/config/com.osmar.Charm
 - [ ] Take the doll out: the protection stops.
 - [ ] Keep protecting until the doll breaks: the slot empties, protection stops, no errors in the log. A protected valuable still breaks later (under 15% of its value).
 
+## Held description
+- [ ] Hold the Ruben Doll: its name and the description appear at the bottom, readable, not covering the inventory slots, with no flicker; they fade when you let go.
+- [ ] The sentence matches what the power does.
+- [ ] Change the settings it mentions on the host: the sentence follows.
+
 ## Settings
 - [ ] `LossReductionPercent = 100`: protected valuables lose nothing; `0`: no reduction (doll still wears). `WearPercent = 0`: the doll never wears.
 - [ ] Add Diamond to `ArtisticValuables` and restart: the diamond is now protected. Empty list: nothing protected.

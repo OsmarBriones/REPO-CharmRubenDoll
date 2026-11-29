@@ -50,6 +50,10 @@ Provided by CharmCore: the `Debug.DebugMode` setting (off by default) places the
 - The doll pays the full `WearPercent` for each protected step, even when the protected loss was small.
 - Not verified in game: that the wear handler fires for every charm's wear in a real session, multiplayer behaviour, and interaction with other charms' wear (see the QA battery).
 
+## Held description
+
+`RubenDollCharm.Description` returns `Domain/PatronOfArtText.Describe`; CharmCore shows it while the valuable is held. Needs a CharmCore build that has `Charm.Description`.
+
 ## Runtime hygiene
 Checked against `RepoKit/references/runtime-hygiene.md`:
 1. Lifetime of references: fixed. The handler now keeps a small cache `instance id -> is protectable art` (ints only, no game objects, capped at 512 entries). `RubenDollCharm` overrides `OnLevelEnded` and clears it through `Patron.ClearCache()`. No static field holds a game object.
