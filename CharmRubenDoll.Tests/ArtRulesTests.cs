@@ -53,47 +53,69 @@ public class ArtRulesTests
 	}
 
 	[DataTestMethod]
-	[DataRow(10f, 50f, 5f)]
-	[DataRow(100f, 50f, 50f)]
-	[DataRow(100f, 0f, 100f)]
-	[DataRow(100f, 25f, 75f)]
-	[DataRow(5f, 50f, 3f)]
-	[DataRow(100f, 100f, 0f)]
-	[DataRow(1f, 100f, 0f)]
-	[DataRow(100f, 150f, 0f)]
-	[DataRow(100f, -20f, 100f)]
-	public void ReduceLoss_AppliesThePercentage(float loss, float percent, float expected)
+	[DataRow(8, 3f, 24)]
+	[DataRow(5, 3f, 15)]
+	[DataRow(5, 1.5f, 8)]
+	[DataRow(8, 1f, 8)]
+	[DataRow(8, 0.5f, 8)]
+	[DataRow(0, 3f, 0)]
+	public void BoostedDamage_MultipliesAndNeverWeakens(int damage, float multiplier, int expected)
 	{
-		Assert.AreEqual(expected, ArtRules.ReduceLoss(loss, percent));
+		Assert.AreEqual(expected, ArtRules.BoostedDamage(damage, multiplier));
 	}
 
 	[DataTestMethod]
-	[DataRow(1f, 50f)]
-	[DataRow(1f, 99f)]
-	[DataRow(2f, 90f)]
-	[DataRow(3f, 99.9f)]
-	public void ReduceLoss_LossOfAtLeastOneStaysAtLeastOneBelow100(float loss, float percent)
+	[DataRow(600f, 480f, false, 120f)]
+	[DataRow(600f, 600f, false, 0f)]
+	[DataRow(600f, 700f, false, 0f)]
+	[DataRow(120f, 20f, true, 120f)]
+	public void ValueLost_CountsEverythingWhenTheValuableIsDestroyed(float before, float after, bool destroyed, float expected)
 	{
-		Assert.IsTrue(ArtRules.ReduceLoss(loss, percent) >= 1f);
+		Assert.AreEqual(expected, ArtRules.ValueLost(before, after, destroyed));
 	}
 
 	[DataTestMethod]
-	[DataRow(0f)]
-	[DataRow(-5f)]
-	public void ReduceLoss_NonPositiveLossIsUnchanged(float loss)
+	[DataRow(600f, 2f, 1200)]
+	[DataRow(115f, 2f, 230)]
+	[DataRow(101f, 1.5f, 152)]
+	[DataRow(0f, 2f, 0)]
+	[DataRow(600f, 0f, 0)]
+	public void BagValue_PaysTheMultipleOfTheLostValue(float lost, float multiplier, int expected)
 	{
-		Assert.AreEqual(loss, ArtRules.ReduceLoss(loss, 50f));
+		Assert.AreEqual(expected, ArtRules.BagValue(lost, multiplier));
+	}
+
+	[DataTestMethod]
+	[DataRow(1, "Small")]
+	[DataRow(5000, "Small")]
+	[DataRow(5001, "Medium")]
+	[DataRow(10000, "Medium")]
+	[DataRow(10001, "Big")]
+	public void BagFor_UsesTheGameThresholds(int value, string expected)
+	{
+		Assert.AreEqual(expected, ArtRules.BagFor(value).ToString());
 	}
 
 	[TestMethod]
-	public void ReduceLoss_NeverIncreasesTheLoss()
+	public void Pool_AddsPerMonsterAndPaysOnce()
 	{
-		for (float loss = 0.3f; loss < 200f; loss += 3.7f)
-		{
-			for (float percent = 0f; percent <= 100f; percent += 12.5f)
-			{
-				Assert.IsTrue(ArtRules.ReduceLoss(loss, percent) <= loss);
-			}
-		}
+		ArtPool pool = new ArtPool();
+		pool.Add(1, 100f);
+		pool.Add(2, 40f);
+		Assert.AreEqual(150f, pool.Add(1, 50f));
+		Assert.AreEqual(150f, pool.Take(1));
+		Assert.AreEqual(0f, pool.Take(1));
+		Assert.AreEqual(40f, pool.Take(2));
+	}
+
+	[TestMethod]
+	public void Pool_IgnoresEmptyLossesAndForgetsOnClear()
+	{
+		ArtPool pool = new ArtPool();
+		Assert.AreEqual(0f, pool.Add(1, 0f));
+		Assert.AreEqual(0f, pool.Add(1, -5f));
+		pool.Add(1, 10f);
+		pool.Clear();
+		Assert.AreEqual(0f, pool.Take(1));
 	}
 }

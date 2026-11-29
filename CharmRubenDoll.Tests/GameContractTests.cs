@@ -25,21 +25,61 @@ public class GameContractTests
 		internal HashSet<string> Methods { get; } = new HashSet<string>();
 	}
 
-	// ---- Members we read or write ----
+	// ---- Harmony targets ----
 
 	[TestMethod]
-	public void Valuable_HasTheValueFields()
+	public void ImpactDetector_HasTheCollisionCallback()
 	{
-		// The wear pipeline (CharmCore) lowers these; the handler only compares the object's name, but needs the types to exist.
-		RequireField("ValuableObject", "dollarValueCurrent");
-		RequireField("ValuableObject", "dollarValueOriginal");
+		RequireMethod("PhysGrabObjectImpactDetector", "OnCollisionStay", 1);
 	}
 
 	[TestMethod]
-	public void PlayerAvatar_ExistsAsTheCarrierType()
+	public void EnemyHealth_HasTheHurtAndDeathMethods()
 	{
-		// WearContext.Carrier is a PlayerAvatar; the charm only passes it to CharmsApi.CarriedBy.
-		RequireField("PlayerAvatar", "photonView");
+		RequireMethod("EnemyHealth", "Hurt", 2);
+		RequireMethod("EnemyHealth", "DeathImpulseRPC", 1);
+	}
+
+	// ---- Members we read or write ----
+
+	[TestMethod]
+	public void Hit_HasTheMembersItReads()
+	{
+		RequireField("PhysGrabObjectImpactDetector", "isValuable");
+		RequireField("PhysGrabObjectImpactDetector", "valuableObject");
+		RequireField("PhysGrabObjectImpactDetector", "physGrabObject");
+		RequireField("PhysGrabObject", "dead");
+		RequireField("PhysGrabObject", "playerGrabbing");
+		RequireField("PhysGrabObject", "lastPlayerGrabbing");
+		RequireField("PhysGrabber", "playerAvatar");
+		RequireField("PlayerAvatar", "deadSet");
+		RequireField("EnemyRigidbody", "enemy");
+		RequireField("ValuableObject", "dollarValueCurrent");
+	}
+
+	[TestMethod]
+	public void Monster_HasTheMembersItReads()
+	{
+		RequireField("EnemyHealth", "enemy");
+		RequireField("EnemyHealth", "dead");
+		RequireField("EnemyHealth", "deadImpulse");
+		RequireField("EnemyHealth", "healthCurrent");
+		RequireField("Enemy", "HasHealth");
+		RequireField("Enemy", "Health");
+		RequireField("Enemy", "CenterTransform");
+	}
+
+	[TestMethod]
+	public void MoneyBag_HasTheMembersItUses()
+	{
+		RequireField("AssetManager", "instance");
+		RequireField("AssetManager", "surplusValuableSmall");
+		RequireField("AssetManager", "surplusValuableMedium");
+		RequireField("AssetManager", "surplusValuableBig");
+		RequireField("ValuableObject", "dollarValueOverride");
+		RequireMethod("SemiFunc", "RunIsLevel", 0);
+		RequireMethod("SemiFunc", "IsMultiplayer", 0);
+		RequireMethod("SemiFunc", "IsMasterClientOrSingleplayer", 0);
 	}
 
 	// ---- Helpers ----

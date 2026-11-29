@@ -3,10 +3,10 @@
 ## [Unreleased]
 
 ### Changed
-- Runtime hygiene pass: the wear handler runs its cheap checks first (art/doll classification cached by instance id, cleared when a level ends) and only looks up the pocket for protectable art; debug line guarded.
+- The power is now Art Attack. It replaces Patron of Art (less wear for pocketed artistic valuables), which was removed before any release.
 
 ### Added
+- Art Attack: while the Ruben Doll is in your pocket, artistic valuables you swing or throw deal triple damage to monsters (`DamageMultiplier`), and a slain monster drops a money bag worth double the value they lost hitting it (`MoneyMultiplier`). The doll wears `WearPercent` for each boosted hit.
+- `ArtisticValuables` list (read at startup, host only) with the small museum exhibits and the Ocarina by default.
 - Holding the Ruben Doll shows what it does at the bottom of the screen, with the settings the host chose.
-- Patron of Art: while the Ruben Doll is in your pocket, your artistic pocketed valuables lose 50% less value from charm wear (`LossReductionPercent`); the doll wears `WearPercent` for each protected step.
-- `ArtisticValuables` list (read at startup, host only) with the museum exhibits and the Ocarina by default.
 - `Debug.DebugMode` (off by default): puts the Ruben Doll on the floor at the start of each level and writes detailed logs.

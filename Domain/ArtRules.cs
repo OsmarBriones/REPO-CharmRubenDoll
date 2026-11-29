@@ -3,13 +3,26 @@ using System.Collections.Generic;
 
 namespace CharmRubenDoll.Domain
 {
-	/// <summary>Game-free rules of Patron of Art: which valuables count as art and how a wear loss is softened. Unit tested.</summary>
+	/// <summary>The three money bags the game has.</summary>
+	internal enum BagSize
+	{
+		Small,
+		Medium,
+		Big,
+	}
+
+	/// <summary>The pure rules of Art Attack: what counts as art, how much harder it hits and what a slain monster pays.</summary>
 	internal static class ArtRules
 	{
-		/// <summary>Suffix Unity adds to the name of an instantiated prefab.</summary>
+		/// <summary>The game uses the medium bag for values above this, and the small one up to it.</summary>
+		internal const int MediumBagAbove = 5000;
+
+		/// <summary>The game uses the big bag for values above this.</summary>
+		internal const int BigBagAbove = 10000;
+
 		private const string CloneSuffix = "(Clone)";
 
-		/// <summary>Turns a comma-separated list of prefab names into a case-insensitive set. Entries are trimmed; empty entries are dropped.</summary>
+		/// <summary>Reads a comma-separated list of prefab names: trimmed, empty entries dropped, case ignored.</summary>
 		internal static HashSet<string> ParseNames(string? list)
 		{
 			HashSet<string> names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -30,44 +43,56 @@ namespace CharmRubenDoll.Domain
 			return names;
 		}
 
-		/// <summary>The prefab name of an object name: "(Clone)" stripped (every occurrence) and spaces trimmed.</summary>
+		/// <summary>The prefab name behind a spawned object's name.</summary>
 		internal static string CleanName(string? objectName)
 		{
 			return (objectName ?? string.Empty).Replace(CloneSuffix, string.Empty).Trim();
 		}
 
-		/// <summary>True when the object name (with or without "(Clone)") is in the set.</summary>
 		internal static bool IsListed(HashSet<string> names, string? objectName)
 		{
 			string clean = CleanName(objectName);
 			return clean.Length > 0 && names.Contains(clean);
 		}
 
-		/// <summary>
-		/// The loss that remains after softening it by <paramref name="reductionPercent"/> (0 to 100, clamped). The result is rounded
-		/// to the nearest whole dollar (halves go up). A loss of at least 1 stays at least 1 unless the reduction is 100%, which
-		/// gives exactly 0. Losses of 0 or less are returned unchanged.
-		/// </summary>
-		internal static float ReduceLoss(float loss, float reductionPercent)
+		/// <summary>Damage of a hit with art, in whole health points. A multiplier below 1 never weakens the hit.</summary>
+		internal static int BoostedDamage(int damage, float multiplier)
 		{
-			if (!(loss > 0f))
+			if (damage <= 0 || !(multiplier > 1f))
 			{
-				return loss;
+				return damage;
 			}
 
-			float percent = reductionPercent < 0f ? 0f : reductionPercent > 100f ? 100f : reductionPercent;
-			if (percent >= 100f)
+			return (int)Math.Round(damage * (double)multiplier, MidpointRounding.AwayFromZero);
+		}
+
+		/// <summary>Value a valuable lost in one hit. A destroyed valuable lost everything it was still worth.</summary>
+		internal static float ValueLost(float before, float after, bool destroyed)
+		{
+			float lost = destroyed ? before : before - after;
+			return lost > 0f ? lost : 0f;
+		}
+
+		/// <summary>Whole dollars of the bag for a total of lost value; 0 means no bag.</summary>
+		internal static int BagValue(float valueLost, float moneyMultiplier)
+		{
+			if (!(valueLost > 0f) || !(moneyMultiplier > 0f))
 			{
-				return 0f;
+				return 0;
 			}
 
-			float reduced = (float)Math.Round(loss * (1f - (percent / 100f)), MidpointRounding.AwayFromZero);
-			if (loss >= 1f && reduced < 1f)
+			return (int)Math.Round(valueLost * (double)moneyMultiplier, MidpointRounding.AwayFromZero);
+		}
+
+		/// <summary>The bag the game itself would use for this value.</summary>
+		internal static BagSize BagFor(int value)
+		{
+			if (value > BigBagAbove)
 			{
-				reduced = 1f;
+				return BagSize.Big;
 			}
 
-			return reduced > loss ? loss : reduced;
+			return value > MediumBagAbove ? BagSize.Medium : BagSize.Small;
 		}
 	}
 }

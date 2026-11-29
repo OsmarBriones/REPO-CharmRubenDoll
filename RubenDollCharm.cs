@@ -3,29 +3,36 @@ using CharmRubenDoll.Domain;
 
 namespace CharmRubenDoll
 {
-	/// <summary>Patron of Art: artistic valuables in your pockets lose less value from wear.</summary>
+	/// <summary>
+	/// Art Attack: artistic valuables swung or thrown by the carrier hit monsters harder, and a slain monster drops a money
+	/// bag for the value those valuables lost hitting it.
+	/// </summary>
 	internal sealed class RubenDollCharm : Charm
 	{
 		internal const string PrefabName = "Valuable Museum RubenDoll";
 
 		internal RubenDollCharm()
-			: base("RubenDoll", "Ruben Doll - Patron of Art", defaultWearPercent: 5f, defaultCooldownSeconds: null, PrefabName)
+			: base("RubenDoll", "Ruben Doll - Art Attack", defaultWearPercent: 5f, defaultCooldownSeconds: null, PrefabName)
 		{
-			LossReductionPercent = AddSetting("LossReductionPercent", 50f, 0f, 100f, "How much less value (in percent) your artistic pocketed valuables lose from each wear step while the Ruben Doll is in your pocket. 50 = half the loss, 100 = no loss at all, 0 = no protection. The doll itself wears by WearPercent for each protected step.");
+			DamageMultiplier = AddSetting("DamageMultiplier", 3f, 1f, 10f, "How many times more damage an artistic valuable deals to a monster when a Ruben Doll carrier hits it (3 = triple damage, 1 = no boost). The doll wears by WearPercent for each such hit.");
+			MoneyMultiplier = AddSetting("MoneyMultiplier", 2f, 0f, 10f, "When a monster dies, it drops a money bag worth this many times the value artistic valuables lost hitting it (2 = double, 0 = no bag).");
 		}
 
-		public override string? Description => PatronOfArtText.Describe(LossReductionPercent.Value);
+		public override string? Description => ArtAttackText.Describe(DamageMultiplier.Value, MoneyMultiplier.Value);
 
-		/// <summary>Percentage of each wear loss that artistic valuables are spared (0 to 100).</summary>
-		internal CharmSetting LossReductionPercent { get; }
+		/// <summary>Damage multiplier of an art hit (1 to 10).</summary>
+		internal CharmSetting DamageMultiplier { get; }
 
-		/// <summary>The wear handler, so the level-end hook can reach its cache.</summary>
-		internal PatronOfArt? Patron { get; set; }
+		/// <summary>Bag value per dollar of art value lost (0 to 10).</summary>
+		internal CharmSetting MoneyMultiplier { get; }
 
-		/// <summary>Drops the per-valuable name cache of the level.</summary>
+		/// <summary>The effect, so the level-end hook can reach what it remembers.</summary>
+		internal ArtAttack? Attack { get; set; }
+
+		/// <summary>Forgets the value remembered for the monsters of the level and the name cache.</summary>
 		protected override void OnLevelEnded()
 		{
-			Patron?.ClearCache();
+			Attack?.Clear();
 		}
 	}
 }
